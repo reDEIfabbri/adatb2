@@ -79,6 +79,29 @@ SELECT * FROM dual;
 COMMIT;
 ```
 
+> **DÁTUMCSAPDA a ZH-n: "Aktuális dátum óra, perc és másodperc nélkül!"**
+> Ha simán beírod, hogy `SYSDATE`, abban másodpercre pontosan benne lesz a mostani idő (pl. `2026-10-19 21:15:32`).
+> A ZH feladatok kifejezetten kérik: *óra, perc és másodperc nélkül*!
+> Ilyenkor **KÖTELEZŐ a `TRUNC`**:
+> - Kivétel dátuma (ma 00:00:00): `TRUNC(SYSDATE)`
+> - Lejárat dátuma (jövőbeli dátum idő nélkül): `TRUNC(SYSDATE) + 14` vagy `ADD_MONTHS(TRUNC(SYSDATE), 1)`
+
+```sql
+-- Két tábla egyidejű feltöltése egyetlen utasítással (Pót ZH 3. feladat mintája):
+INSERT ALL
+    INTO konyv (id, cim, kategoria, ar) VALUES (1, 'Dűne', 'Sci-fi', 4500)
+    INTO konyv (id, cim, kategoria, ar) VALUES (2, 'Alapítvány', 'Sci-fi', 3800)
+    INTO konyv (id, cim, kategoria, ar) VALUES (3, 'A Gyűrűk Ura', 'Fantasy', 6500)
+    INTO kolcsonzes (id, konyv_id, olvaso_neve, kivetel_datuma, lejarat_datuma)
+        VALUES (101, 1, 'Kovács Jánoska', TRUNC(SYSDATE), TRUNC(SYSDATE) + 14)
+    INTO kolcsonzes (id, konyv_id, olvaso_neve, kivetel_datuma, lejarat_datuma)
+        VALUES (102, 2, 'Tóth László Béla', TRUNC(SYSDATE), ADD_MONTHS(TRUNC(SYSDATE), 1))
+    INTO kolcsonzes (id, konyv_id, olvaso_neve, kivetel_datuma, lejarat_datuma)
+        VALUES (103, 1, 'Szabó-Eszterházy Nóra', TRUNC(SYSDATE) - 10, TRUNC(SYSDATE) + 4)
+SELECT * FROM dual;
+COMMIT;
+```
+
 ### Másolat tábla és idempotens MERGE beszúrás
  1. Üres másolat tábla létrehozása manuális oszlopfelsorolás nélkül (talán)
 
