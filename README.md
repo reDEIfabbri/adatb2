@@ -2,6 +2,11 @@
 
 Főleg Oracle rendszerek nyomán.
 
+## Gyorslinkek
+
+- ⚡ [OsszetettPotZH.md](OsszetettPotZH.md) – összetett pótZH puska (ZH1 + ZH2 + ZH3 + várható új feladattípusok)
+- [ZHjegyzet.md](ZHjegyzet.md) – SQL jegyzet
+
 Előadás jegyzetek, és a gyakorlat anyagai (hamarosan... 😅).
 Nem érdemes megbizni bennük... Azt hiszem én is olyan hallgató vagyok akinek tanítanak, de nem tanul...
 

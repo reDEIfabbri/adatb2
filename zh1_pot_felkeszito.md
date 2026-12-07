@@ -1,6 +1,6 @@
-# Oracle XE & PL/SQL Developer: Átfogó Felkészítő és Megoldókulcs a 1. ZH Póthoz ([zh1_pot.pdf](file:///home/ikolym/gits/adatb2/zh1_pot.pdf))
+# Oracle XE & PL/SQL Developer: Átfogó Felkészítő és Megoldókulcs a 1. ZH Póthoz ([zh1_pot.pdf](zh1_pot.pdf))
 
-Ez az útmutató lépésről lépésre, feladatszámozás szerint dolgozza fel a **2024/25-ös Adatbázisok 2 – 1. ZH pót** feladatsorát ([zh1_pot.pdf](file:///home/ikolym/gits/adatb2/zh1_pot.pdf)). A feladatok megoldása és szintaxisa a helyi **Oracle Database Express Edition (XE)** és **Oracle PL/SQL Developer** környezetre, valamint a tantárgy órai anyagaihoz ([`class_work/00_sys.sql`](file:///home/ikolym/gits/adatb2/class_work/00_sys.sql), [`class_work/01_dog_manager.sql`](file:///home/ikolym/gits/adatb2/class_work/01_dog_manager.sql)) igazodik.
+Ez az útmutató lépésről lépésre, feladatszámozás szerint dolgozza fel a **2024/25-ös Adatbázisok 2 – 1. ZH pót** feladatsorát ([zh1_pot.pdf](zh1_pot.pdf)). A feladatok megoldása és szintaxisa a helyi **Oracle Database Express Edition (XE)** és **Oracle PL/SQL Developer** környezetre, valamint a tantárgy órai anyagaihoz ([`class_work/00_sys.sql`](class_work/00_sys.sql), [`class_work/01_dog_manager.sql`](class_work/01_dog_manager.sql)) igazodik.
 
 ---
 
@@ -59,7 +59,7 @@ ALTER SESSION SET CURRENT_SCHEMA = konyvtar;
 ```
 
 ### Magyarázat
-- **Biztonságos újrafuttatás (Idempotencia)**: A sima `DROP USER` hibaüzenetet ad, ha a séma még nem létezik, a sima `CREATE USER` pedig elhasal (`ORA-01920: user name conflicts with another user name`), ha a séma már bent van. Az órai mintát ([`class_work/00_sys.sql`](file:///home/ikolym/gits/adatb2/class_work/00_sys.sql#L6-L14)) követő dinamikus PL/SQL blokk csak akkor hajtja végre a `CASCADE` törlést, ha az `all_users` táblában szerepel a felhasználó.
+- **Biztonságos újrafuttatás (Idempotencia)**: A sima `DROP USER` hibaüzenetet ad, ha a séma még nem létezik, a sima `CREATE USER` pedig elhasal (`ORA-01920: user name conflicts with another user name`), ha a séma már bent van. Az órai mintát ([`class_work/00_sys.sql`](class_work/00_sys.sql#L6-L14)) követő dinamikus PL/SQL blokk csak akkor hajtja végre a `CASCADE` törlést, ha az `all_users` táblában szerepel a felhasználó.
 - **Táblatér és kvóta**: A `DEFAULT TABLESPACE users` és `QUOTA UNLIMITED ON users` elengedhetetlen, különben az új táblák beszúrásakor `ORA-01950: no privileges on tablespace 'USERS'` hibát kapnánk.
 - **Jogok**: A beugróhoz a fejlesztéshez szükséges alapjogok (`CREATE SESSION`, `CREATE TABLE`, `CREATE VIEW`, `CREATE SEQUENCE`, `CREATE PROCEDURE`) elegendőek.
 - **Séma váltás**: Az `ALTER SESSION SET CURRENT_SCHEMA = konyvtar;` utasítás után nem kell minden táblát `konyvtar.konyv`-ként megcímezni, vagy a PL/SQL Developerben egyszerűen váltsunk át a `konyvtar` / `konyvtarJelszo` felhasználóra.
@@ -96,7 +96,7 @@ TABLESPACE users;
 - **Kötelező mezők (`NOT NULL`)**:
   - A `konyv` táblában a leírás szerint a címet kötelező megadni: `cim VARCHAR2(200) NOT NULL`.
   - A `kolcsonzes` táblában a könyv azonosítóját és az olvasó nevét is kötelező kitölteni: `konyv_id NUMBER NOT NULL`, `olvaso_neve VARCHAR2(150) NOT NULL`.
-- **Tárolás**: A `TABLESPACE users` megadása megegyezik a tanórákon alkalmazott gyakorlattal ([`class_work/01_dog_manager.sql`](file:///home/ikolym/gits/adatb2/class_work/01_dog_manager.sql#L17)).
+- **Tárolás**: A `TABLESPACE users` megadása megegyezik a tanórákon alkalmazott gyakorlattal ([`class_work/01_dog_manager.sql`](class_work/01_dog_manager.sql#L17)).
 
 ---
 
@@ -134,7 +134,7 @@ ALTER TABLE kolcsonzes
   - `uq_konyv_cim`: **U**ni**q**ue megszorítás a `konyv` tábla `cim` mezőjén.
   - `ck_kolcsonzes_olvaso_neve_len`: **C**hec**k** megszorítás a `kolcsonzes` tábla `olvaso_neve` hosszára.
 - **Szöveghossz kényszer**: A `LENGTH(olvaso_neve) >= 10` feltétel garantálja, hogy 10 karakternél rövidebb olvasónévvel ne lehessen sort beszúrni.
-- **ALTER TABLE stratégia**: A kényszerek utólagos `ALTER TABLE ... ADD CONSTRAINT` formában történő megadása megfelel a kurzus kódolási mintájának ([`class_work/01_dog_manager.sql`](file:///home/ikolym/gits/adatb2/class_work/01_dog_manager.sql#L126-L127)), és külön `.sql` állományként tisztán beadható.
+- **ALTER TABLE stratégia**: A kényszerek utólagos `ALTER TABLE ... ADD CONSTRAINT` formában történő megadása megfelel a kurzus kódolási mintájának ([`class_work/01_dog_manager.sql`](class_work/01_dog_manager.sql#L126-L127)), és külön `.sql` állományként tisztán beadható.
 
 ---
 
@@ -252,7 +252,7 @@ ORDER BY kategoria ASC, sorszam_kategorian_belul ASC;
 - **Miért analitikus ablakfüggvény (`OVER PARTITION BY`)?**: A feladat kifejezetten kéri az **összes könyv** kilistázását egyedi soraival (`cim`, `kategoria`, `ar`), és *ezek mellé* kéri a csoportosított összeget és sorszámot. A hagyományos `GROUP BY` összevonná a sorokat, ezért kötelező az analitikus `OVER (...)` klauzula használata.
 - **`SUM(ar) OVER (PARTITION BY kategoria)`**: Kategóriánként particionálja a sorokat, összegzi az árakat, és minden egyes könyv sora mellett megjeleníti az adott kategória teljes összegét.
 - **`ROW_NUMBER() OVER (PARTITION BY kategoria ORDER BY ar DESC)`**: Kategóriánként újrainduló sorszámot képez (1, 2, 3...), a legdrágább könyvtől a legolcsóbbig haladva.
-- **Összecsengés az órai anyaggal**: Ugyanez az analitikus ablakozási elv található meg a [`class_work/01_dog_manager.sql`](file:///home/ikolym/gits/adatb2/class_work/01_dog_manager.sql#L185-L186) fájlban (`COUNT(*) OVER(PARTITION BY ...)` és `ROW_NUMBER() OVER(PARTITION BY ... ORDER BY ... DESC)`).
+- **Összecsengés az órai anyaggal**: Ugyanez az analitikus ablakozási elv található meg a [`class_work/01_dog_manager.sql`](class_work/01_dog_manager.sql#L185-L186) fájlban (`COUNT(*) OVER(PARTITION BY ...)` és `ROW_NUMBER() OVER(PARTITION BY ... ORDER BY ... DESC)`).
 
 ---
 

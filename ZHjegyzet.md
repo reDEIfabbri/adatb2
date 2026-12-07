@@ -241,7 +241,7 @@ SELECT * FROM v_tábla_név_másik_tábla_név_osszesito;
 
 # A Két Legutóbbi Éles ZH Komplett Megoldókulcsa (Puskák gyöngye)
 
-Itt van feketén-fehéren a két lefutott éles zárthelyi ([zh1.pdf](file:///run/media/sumisu/Samsung_T5/adatb2/zh1.pdf) és [zh1_pot.pdf](file:///run/media/sumisu/Samsung_T5/adatb2/zh1_pot.pdf)) összes feladatának 100%-osan tesztelt, a beugrótól az utolsó pontig működő megoldása.
+Itt van feketén-fehéren a két lefutott éles zárthelyi ([zh1.pdf](zh1.pdf) és [zh1_pot.pdf](zh1_pot.pdf)) összes feladatának 100%-osan tesztelt, a beugrótól az utolsó pontig működő megoldása.
 
 ---
 

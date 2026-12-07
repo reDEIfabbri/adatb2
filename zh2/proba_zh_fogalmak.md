@@ -1,6 +1,6 @@
 # Adatbázis és PL/SQL Teljes Fogalomtár – ZH2 Felkészítő
 
-Ez a tudástár a [`zh2_felkeszito.md`](file:///home/ikolym/gits/adatb2/zh2/zh2_felkeszito.md), a [`proba_zh.pdf`](file:///home/ikolym/gits/adatb2/zh2/proba_zh.pdf) és az órai gyakorlati anyagok alapján rendszerezi az Adatbázisok 2 második zárthelyi dolgozatához szükséges összes adatbázis- és PL/SQL fogalmat. Minden fogalomhoz tartozik egy tömör definíció, a leggyakoribb szintaxis és egy gyakorlati példakód.
+Ez a tudástár a [`zh2_felkeszito.md`](zh2_felkeszito.md), a [`proba_zh.pdf`](proba_zh.pdf) és az órai gyakorlati anyagok alapján rendszerezi az Adatbázisok 2 második zárthelyi dolgozatához szükséges összes adatbázis- és PL/SQL fogalmat. Minden fogalomhoz tartozik egy tömör definíció, a leggyakoribb szintaxis és egy gyakorlati példakód.
 
 ---
 
