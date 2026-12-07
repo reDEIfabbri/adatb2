@@ -1,0 +1,10 @@
+DECLARE
+  l_dog_id NUMBER;
+BEGIN
+  SELECT d.dog_id INTO l_dog_id FROM dog d WHERE d.dog_id = 5 FOR UPDATE;
+
+  dbms_lock.sleep(5);
+
+  ROLLBACK;
+END;
+/
