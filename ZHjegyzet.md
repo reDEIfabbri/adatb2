@@ -241,7 +241,7 @@ SELECT * FROM v_tábla_név_másik_tábla_név_osszesito;
 
 # A Két Legutóbbi Éles ZH Komplett Megoldókulcsa (Puskák gyöngye)
 
-Itt van feketén-fehéren a két lefutott éles zárthelyi ([zh1.pdf](zh1.pdf) és [zh1_pot.pdf](zh1_pot.pdf)) összes feladatának 100%-osan tesztelt, a beugrótól az utolsó pontig működő megoldása.
+Itt van feketén-fehéren a két lefutott éles zárthelyi ([zh1.pdf](class_materials/zh1.pdf) és [zh1_pot.pdf](zh1_pot.pdf)) összes feladatának 100%-osan tesztelt, a beugrótól az utolsó pontig működő megoldása.
 
 ---
 
@@ -1284,16 +1284,16 @@ END gazda_modositas;
 
 ---
 
-# ZH Környezet & Felügyeleti program Túlélési Szabályzat (Hogyan ne ess ki a játékból az első 5 percben)
+# ZH Környezet & Felügyeleti Szabályzat (Hogyan ne ess ki a játékból az első 5 percben)
 
-A vizsga szigorúan felügyelt környezetben zajlik az a felügyeleti program segítségével. Ha nem figyelsz a formai szabályokra, még a kódírás előtt megbukhatsz:
+A vizsga szigorúan felügyelt környezetben zajlik a felügyeleti program segítségével. Ha nem figyelsz a formai szabályokra, még a kódírás előtt megbukhatsz:
 
-1. **Semmi ne legyen nyitva:** Mielőtt elindítanád az a felügyeleti programot, zárj be MINDEN böngészőt (Chrome, Edge, Firefox)! Semmilyen fül nem futhat a háttérben.
+1. **Semmi ne legyen nyitva:** Mielőtt elindítanád a felügyeleti programot, zárj be MINDEN böngészőt (Chrome, Edge, Firefox)! Semmilyen fül nem futhat a háttérben.
 2. **Mappa elnevezése pontosan:** Hozz létre egy mappát a megadott séma szerint:
    `<vezeteknev_keresztnev_neptunkod>_adatb2_zh1`
    *(Pót ZH esetén a végén `_zh1_pot` szerepeljen!)*
 3. **Felügyeleti program indítása:**
-   - Másold a mappába az a felügyeleti programot és indítsd el.
+   - Másold a mappába a felügyeleti programot és indítsd el.
    - Ha a Windows Defender akadékoskodik: *További információ* -> *Futtatás mindenképpen*.
    - Felugrik egy fekete konzolablak (Command Window): **EZT TILOS BEZÁRNI A TELJES ZH ALATT!**
 4. **A Két Mappa szigorú szabálya:**
@@ -1303,7 +1303,7 @@ A vizsga szigorúan felügyelt környezetben zajlik az a felügyeleti program se
    - Minden egyes feladathoz csinálj külön `.sql` fájlt (pl. `feladat1.sql`, `feladat2.sql`, ...).
    - Nyisd meg őket az SQL Developerben közvetlenül a `zh` mappából, és írás közben nyomkodj folyamatosan `Ctrl + S`-t!
 6. **Böngésző szabály:**
-   - Az felügyeleti program elindít egy saját Chrome böngészőt.
+   - A felügyeleti program elindít egy saját Chrome böngészőt.
    - **KIZÁRÓLAG EZT A BÖNGÉSZŐT SZABAD HASZNÁLNI!** Bármilyen külső böngésző vagy inkognitó ablak megnyitása azonnali diszkvalifikációt jelent!
 7. **Beadás:**
-   - A legvégén a teljes `<vezeteknev_keresztnev_neptunkod>_adatb2_zh1` mappát tömörítsd be ZIP-be és töltsd fel a Moodle-ba. A ZIP-nek tartalmaznia kell az exe-t, a `zh` és a a felügyeleti mappa mappákat is.
+   - A legvégén a teljes `<vezeteknev_keresztnev_neptunkod>_adatb2_zh1` mappát tömörítsd be ZIP-be és töltsd fel a Moodle-ba. A ZIP-nek tartalmaznia kell a felügyeleti programot, a `zh` és a felügyeleti mappát is.

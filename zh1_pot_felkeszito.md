@@ -16,7 +16,7 @@ Ez az útmutató lépésről lépésre, feladatszámozás szerint dolgozza fel a
 2. **PL/SQL Developer beállítások**:
    - Kapcsolódj a `localhost:1521/XEPDB1` szolgáltatáshoz.
    - Használj **SQL Window**-t (`F8` billentyűvel futtatható a teljes ablak vagy a kijelölt blokk).
-   - A ZH felügyeleti program programja (a felügyeleti program) megköveteli, hogy minden feladat megoldását egy-egy különálló `.sql` fájlba mentsük a `zh/` mappán belül (pl. `0.sql`, `1.sql`, ..., `6.sql`).
+   - A ZH felügyeleti programja megköveteli, hogy minden feladat megoldását egy-egy különálló `.sql` fájlba mentsük a `zh/` mappán belül (pl. `0.sql`, `1.sql`, ..., `6.sql`).
 
 ---
 

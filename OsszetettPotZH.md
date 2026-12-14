@@ -19,7 +19,7 @@
 5. **C – Komplex (ZH3 anyag)**
    [C1 Szekvencia + trigger](#c1) · [C2 Triggerek](#c2) · [C3 Saját hibák csomag](#c3) · [C4 Kivételkezelés teljesen](#c4) · [C5 Tranzakció, zárolás](#c5) · [C6 Dinamikus SQL](#c6) · [C7 JOB (DBMS_SCHEDULER)](#c7) · [C8 Nézetek, ideiglenes tábla](#c8) · [C9 Adatszótár](#c9)
 6. **D – Kidolgozott ZH-k**
-   [D1 ZH1](#d1) · [D2 ZH1 pót](#d2) · [D3 ZH2](#d3) · [D4 ZH2 pót](#d4) · [D5 ZH2 próba](#d5) · [D6 ZH3 próba](#d6)
+   [D1 ZH1](#d1) · [D2 ZH1 pót](#d2) · [D3 ZH2](#d3) · [D4 ZH2 pót](#d4) · [D5 ZH2 próba](#d5) · [D6 ZH3 próba](#d6) · [**D7 ZH3**](#d7) · [**D8 PótZH (2026-12-08)**](#d8) ([saját hibáid](#d8-hibak))
    **E – [Várható új feladattípusok](#e)** (órán volt, ZH-ban még nem)
    [E1 Autonóm napló](#e1) · [E2 History eljárás](#e2) · [E3 Oszlopstatisztika](#e3) · [E4 DDL generálás](#e4) · [E5 Dinamikus BULK COLLECT](#e5) · [E6 MULTISET](#e6) · [E7 Függvény SELECT-ben](#e7) · [E8 OUT paraméterek](#e8) · [E9 CASE elosztó](#e9) · [E10 %ROWTYPE másolás](#e10) · [E11 TOP-N nézet](#e11) · [E12 Utólagos megszorítás](#e12) · [E13 CLOB](#e13) · [E14 Zárolás, deadlock](#e14) · [E15 Újrafordítás](#e15) · [E16 Szabály trigger](#e16)
 7. [Pánikgomb: hibaüzenet → megoldás](#panik)
@@ -33,7 +33,9 @@
 **ZH előtt (otthon):**
 - [ ] Minden **D** részbeli megoldást egyszer **gépeld be és futtasd le** PL/SQL Developerben. A kéz megtanulja a szintaxist – a ZH-n nem lesz idő gondolkodni rajta.
 - [ ] A repó maradjon **publikus**, és a ZH alatt **NE módosítsd / pusholj** (szabályzat!). Mindent a ZH előtt pusholj fel.
-- [ ] Nyisd meg ezt a fájlt a GitHubon, és jegyezd meg a címét – a ZH-n csak az felügyeleti program Chrome-ja használható.
+- [ ] Nyisd meg ezt a fájlt a GitHubon, és jegyezd meg a címét – a ZH-n csak a felügyeleti program Chrome-ja használható.
+
+> **Legközelebbi minta: [D8 – az éles pótZH](#d8).** 8 feladat, a 7–8. együtt 20 pont, és mindkettő a [D7](#d7)-ből átírható. A múltkor a 4. feladatnál elfogyott az idő – ezért: **1 → 2 → 3 → 8 → 7 → 6 → 5 → 4**.
 
 **ZH közben:**
 1. **Első 3 perc:** olvasd végig az összes feladatot, és írd a lap szélére a pontszámokat. **A legtöbb pont / legkevesebb gépelés feladattal kezdj.**
@@ -42,7 +44,7 @@
 4. **Minden objektum után azonnal teszt** (1-2 soros teszt blokk). Hibás / nem forduló kód = **0 pont** az adott feladatra – inkább legyen egyszerűbb, de forduljon.
 5. Ha egy feladat 5 percnél tovább nem megy: **hagyd ott működő állapotban**, menj tovább, a végén visszajössz.
 6. **Ne másolj be egyben kódblokkokat** (se innen, se netről) – a szabály szerint az 0 pont. A minták itt **vázak**: gépeld be, és közben írd át a neveket a feladat szerintire.
-7. Utolsó 5 perc: minden fájl mentve? → ZIP a teljes `<név_neptun>_adatb2_...` mappáról (benne `zh`, a felügyeleti mappa, felügyeleti program, `.git`).
+7. Utolsó 5 perc: minden fájl mentve? → ZIP a teljes `<név_neptun>_adatb2_...` mappáról (benne a `zh` mappa és mindaz, amit a felügyeleti program létrehozott).
 
 **Tilos:** AI (ChatGPT, Claude, Copilot, a Google AI chatje), „írj egy kódot ami…” jellegű keresés, chat, Drive/Docs, saját másik böngésző, VM, privát repó megnyitása.
 
@@ -88,7 +90,11 @@
 | „csomag (fejléc és törzs)”, „inicializációs blokk” | `PACKAGE` + `PACKAGE BODY … BEGIN … END;` | [B9](#b9) |
 | „privát változó” | a **BODY**-ban deklarálva (nem a specben) | [B9](#b9) |
 | „összetett CASE WHEN” | `v := CASE WHEN a AND b THEN … END;` | [B10](#b10) |
+| „fixen 1 karakter hosszú szöveg – nem varchar2” | `CHAR(1)` | [D8](#d8) |
+| „összesen 6 számjegy hosszan, ebből 2 tizedesjegy” | `NUMBER(6, 2)` | [D8](#d8) |
 | „azonosító automatikusan, X értéktől induljon”, „az insertet ne módosítsd” | `SEQUENCE START WITH X` + `BEFORE INSERT` trigger | [C1](#c1) |
+| „naplózási mezők: létrehozás ideje, módosítás ideje, OS felhasználó, I/U/D, verziószám” | `BEFORE INSERT OR UPDATE` trigger, `INSERTING`, `sys_context('USERENV', 'OS_USER')` | [D7](#d7) |
+| „hibanapló saját táblával és csomaggal”, „1-től induló azonosító”, „hol történt a hiba” | tábla + szekvencia + autonóm `naploz` eljárás, `dbms_utility.format_error_backtrace` | [D7](#d7) |
 | „naplózd / történeti tábla / ki és mikor módosította” | `AFTER INSERT OR UPDATE OR DELETE … FOR EACH ROW` | [C2](#c2) |
 | „csomag a saját hibák kezelésére, -20100 hibakód” | `EXCEPTION` + `PRAGMA EXCEPTION_INIT` | [C3](#c3) |
 | „dobd a … hibát”, „dobd tovább”, „általános alkalmazáshiba szöveges üzenettel” | `RAISE_APPLICATION_ERROR`, `RAISE;` | [C4](#c4) |
@@ -97,6 +103,10 @@
 | „zárold a táblát” | `LOCK TABLE t IN EXCLUSIVE MODE` | [C5](#c5) |
 | „naplózás akkor is maradjon meg, ha rollback van” | `PRAGMA AUTONOMOUS_TRANSACTION` | [C5](#c5) |
 | „dinamikus SQL”, „paramétereket ne szövegösszefűzéssel égesd bele” | `EXECUTE IMMEDIATE … USING`, `OPEN c FOR … USING` | [C6](#c6) |
+| „csak a ténylegesen megadott (nem null) feltételekre szűrjön” | `IF p IS NOT NULL THEN … AND x = :p ELSE … AND :p IS NULL` | [D7](#d7) 4. |
+| „hiba esetén írd ki a konzolra …, és a módosítás ne történjen meg” | helyi kivétel + `v_uzenet`, `ROLLBACK` + `dbms_output` | [D8](#d8) 7. |
+| „szöveges indexű asszociatív tömb … fűzd össze ' \| ' karakterrel” | `INDEX BY VARCHAR2(40)`, `FIRST` / `NEXT` | [D8](#d8) 6. |
+| „többágú elágazással (ne IF szerkezettel)” | `CASE v_db WHEN 0 THEN … WHEN 1 THEN … ELSE … END CASE;` | [D8](#d8) 6. |
 | „gondoskodj a nyitva maradt erőforrások lezárásáról” | `IF c%ISOPEN THEN CLOSE c; END IF;` az EXCEPTION-ben | [C6](#c6) |
 | „ütemezett feladat”, „job”, „kézi elindítás” | `DBMS_SCHEDULER.CREATE_JOB` / `RUN_JOB` | [C7](#c7) |
 | „nézeten keresztül csak olyat lehessen beszúrni…” | `WITH CHECK OPTION` | [C8](#c8) |
@@ -2086,6 +2096,713 @@ END;
 /
 SELECT projekt_id, statusz FROM projekt;       -- 150000 és 150004 → ELLENORZESRE_VAR (2026-12 környékén)
 SELECT * FROM user_scheduler_job_run_details ORDER BY log_date DESC;
+```
+
+---
+
+<a id="d7"></a>
+## D7. ⭐ ZH3 (éles) – AUTOSZERVIZ (teljes, lefuttatva tesztelt megoldás)
+
+Séma (`class_materials/zh3/init.sql`): `ugyfel(ugyfel_id, nev, telefonszam, email) → jarmu(jarmu_id, ugyfel_id, rendszam, marka, evjarat) → munkalap(munkalap_id, jarmu_id, szerelo_id, hiba_leiras, statusz, becsult_ar, hatarido) ← szerelo(szerelo_id, szerelo_nev, szakterulet, oradij)`
+
+> **Ugyanaz a váz, mint a [D6](#d6)**, három új elemmel: **naplózási mezők** triggerrel (1.), **hibanapló tábla + autonóm csomag** (2.), és **„csak a megadott feltételekre szűrjön”** dinamikus SQL (4.).
+> Teszt eredmény (2026-12-14): azonosítók 10100/50200/200/1-től ✔, hibák ORA-20500/20501/20502 ✔, a hibanapló ROLLBACK után is megmarad ✔, a job az 1. és 4. munkalapot `KESESBEN`-re állítja ✔.
+
+```sql
+-- ===== 0. SYS-ként, az init.sql után: hiányzó jogok (az init nem ad TRIGGER/JOB jogot!) =====
+GRANT CREATE TRIGGER, CREATE JOB TO autoszerviz;
+-- Utána új session: AUTOSZERVIZ / 12345678
+```
+
+**1. feladat – 4 pont.** A `munkalap` szekvenciája és a naplózó mezők **egy triggerben** vannak (egy táblán egy `BEFORE INSERT OR UPDATE` trigger elég). Az `I/U/D` oszlopba `D` nem kerülhet, mert a törölt sor már nincs meg – a CHECK ettől még engedi, ahogy a feladat kéri.
+```sql
+-- ===== 1. Automatikus azonosítók + naplózási mezők =====
+CREATE SEQUENCE ugyfel_seq   START WITH 10100 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE jarmu_seq    START WITH 50200 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE szerelo_seq  START WITH 200   INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE munkalap_seq START WITH 1     INCREMENT BY 1 NOCACHE;
+
+CREATE OR REPLACE TRIGGER ugyfel_bi_trg
+  BEFORE INSERT ON ugyfel
+  FOR EACH ROW
+BEGIN
+  IF :NEW.ugyfel_id IS NULL THEN
+    :NEW.ugyfel_id := ugyfel_seq.NEXTVAL;
+  END IF;
+END;
+/
+CREATE OR REPLACE TRIGGER jarmu_bi_trg
+  BEFORE INSERT ON jarmu
+  FOR EACH ROW
+BEGIN
+  IF :NEW.jarmu_id IS NULL THEN
+    :NEW.jarmu_id := jarmu_seq.NEXTVAL;
+  END IF;
+END;
+/
+CREATE OR REPLACE TRIGGER szerelo_bi_trg
+  BEFORE INSERT ON szerelo
+  FOR EACH ROW
+BEGIN
+  IF :NEW.szerelo_id IS NULL THEN
+    :NEW.szerelo_id := szerelo_seq.NEXTVAL;
+  END IF;
+END;
+/
+
+ALTER TABLE munkalap ADD (
+  letrehozas_ideje DATE,
+  modositas_ideje  DATE,
+  modosito_user    VARCHAR2(100),
+  muvelet          CHAR(1),
+  verzio           NUMBER,
+  CONSTRAINT munkalap_muvelet_ck CHECK (muvelet IN ('I', 'U', 'D'))
+);
+
+CREATE OR REPLACE TRIGGER munkalap_biu_trg
+  BEFORE INSERT OR UPDATE ON munkalap
+  FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    IF :NEW.munkalap_id IS NULL THEN
+      :NEW.munkalap_id := munkalap_seq.NEXTVAL;
+    END IF;
+    :NEW.letrehozas_ideje := SYSDATE;
+    :NEW.verzio           := 1;
+    :NEW.muvelet          := 'I';
+  ELSE
+    :NEW.letrehozas_ideje := :OLD.letrehozas_ideje;
+    :NEW.verzio           := NVL(:OLD.verzio, 0) + 1;
+    :NEW.muvelet          := 'U';
+  END IF;
+  :NEW.modositas_ideje := SYSDATE;
+  :NEW.modosito_user   := sys_context('USERENV', 'OS_USER');
+END;
+/
+-- Most futtasd az insert.sql-t (változtatás nélkül!), majd: COMMIT;
+-- SELECT munkalap_id, muvelet, verzio, modosito_user FROM munkalap;   → 1..5, 'I', 1, <OS user>
+```
+
+**2. feladat – 3 pont.** Kulcsszó: *„akkor is maradjon meg, ha … visszagörgetésre kerül”* → `PRAGMA AUTONOMOUS_TRANSACTION` + `COMMIT` a naplózó eljárásban ([C5](#c5)). Az 1-től induló azonosító megint szekvencia + trigger (11g-ben nincs `IDENTITY`).
+```sql
+-- ===== 2. Hibanapló + saját hibák =====
+CREATE SEQUENCE hiba_naplo_seq START WITH 1 INCREMENT BY 1 NOCACHE;
+
+CREATE TABLE hiba_naplo (
+  id           NUMBER         CONSTRAINT hiba_naplo_id_pk PRIMARY KEY,
+  naplo_ido    DATE           DEFAULT SYSDATE NOT NULL,
+  hibauzenet   VARCHAR2(4000),
+  ertekek      VARCHAR2(4000),
+  hely         VARCHAR2(4000)
+);
+
+CREATE OR REPLACE TRIGGER hiba_naplo_bi_trg
+  BEFORE INSERT ON hiba_naplo
+  FOR EACH ROW
+BEGIN
+  IF :NEW.id IS NULL THEN
+    :NEW.id := hiba_naplo_seq.NEXTVAL;
+  END IF;
+END;
+/
+
+CREATE OR REPLACE PACKAGE pkg_hibanaplo IS
+  PROCEDURE naploz(p_hely       IN VARCHAR2,
+                   p_hibauzenet IN VARCHAR2,
+                   p_ertekek    IN VARCHAR2);
+END pkg_hibanaplo;
+/
+CREATE OR REPLACE PACKAGE BODY pkg_hibanaplo IS
+  PROCEDURE naploz(p_hely       IN VARCHAR2,
+                   p_hibauzenet IN VARCHAR2,
+                   p_ertekek    IN VARCHAR2) IS
+    PRAGMA AUTONOMOUS_TRANSACTION;
+  BEGIN
+    INSERT INTO hiba_naplo (hibauzenet, ertekek, hely)
+    VALUES (p_hibauzenet, p_ertekek, p_hely);
+    COMMIT;
+  END naploz;
+END pkg_hibanaplo;
+/
+
+CREATE OR REPLACE PACKAGE pkg_exception IS
+  c_munkalap_nem_talalhato CONSTANT PLS_INTEGER := -20500;
+  c_szerelo_nem_talalhato  CONSTANT PLS_INTEGER := -20501;
+  c_ervenytelen_ar         CONSTANT PLS_INTEGER := -20502;
+  c_altalanos_hiba         CONSTANT PLS_INTEGER := -20000;
+
+  e_munkalap_nem_talalhato EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_munkalap_nem_talalhato, -20500);
+  e_szerelo_nem_talalhato EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_szerelo_nem_talalhato, -20501);
+  e_ervenytelen_ar EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_ervenytelen_ar, -20502);
+  e_altalanos_hiba EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_altalanos_hiba, -20000);
+END pkg_exception;
+/
+```
+
+**3. feladat – 8 pont.** Ellenőrzés `COUNT(*)`-tal (nincs `NO_DATA_FOUND` mumus). Saját hiba esetén **előbb naplózz, aztán dobj**; a saját hibákat a `WHEN OTHERS` előtt engedd tovább (`RAISE;`), különben -20000 lenne belőlük. „Pontos előfordulási hely” = `csomag.eljárás` + melyik ellenőrzés, váratlan hibánál `dbms_utility.format_error_backtrace` (sorszám).
+```sql
+-- ===== 3. Munkalap módosító csomag =====
+CREATE TABLE hivas_naplo (
+  hivas_ido   DATE           DEFAULT SYSDATE NOT NULL,
+  eljaras_nev VARCHAR2(100)  NOT NULL,
+  parameterek VARCHAR2(4000) NOT NULL,
+  statusz     VARCHAR2(20)   NOT NULL
+);
+
+CREATE TABLE zarolo_tabla (
+  id NUMBER
+);
+
+CREATE OR REPLACE PACKAGE pkg_munkalap_kezelo IS
+  PROCEDURE prc_munkalap_modosit(p_munkalap_id IN munkalap.munkalap_id%TYPE,
+                                 p_szerelo_id  IN munkalap.szerelo_id%TYPE,
+                                 p_becsult_ar  IN munkalap.becsult_ar%TYPE);
+END pkg_munkalap_kezelo;
+/
+CREATE OR REPLACE PACKAGE BODY pkg_munkalap_kezelo IS
+
+  PROCEDURE prc_munkalap_modosit(p_munkalap_id IN munkalap.munkalap_id%TYPE,
+                                 p_szerelo_id  IN munkalap.szerelo_id%TYPE,
+                                 p_becsult_ar  IN munkalap.becsult_ar%TYPE) IS
+    c_eljaras CONSTANT VARCHAR2(60) := 'pkg_munkalap_kezelo.prc_munkalap_modosit';
+    v_params  VARCHAR2(4000) := 'p_munkalap_id=' || p_munkalap_id ||
+                                ', p_szerelo_id=' || p_szerelo_id ||
+                                ', p_becsult_ar=' || p_becsult_ar;
+    v_db      NUMBER;
+  BEGIN
+    LOCK TABLE zarolo_tabla IN EXCLUSIVE MODE;
+
+    SELECT COUNT(*) INTO v_db FROM munkalap m WHERE m.munkalap_id = p_munkalap_id;
+    IF v_db = 0 THEN
+      pkg_hibanaplo.naploz(c_eljaras || ' - munkalap ellenőrzés',
+                           'A munkalap nem található', v_params);
+      raise_application_error(pkg_exception.c_munkalap_nem_talalhato,
+                              'A munkalap nem található: ' || p_munkalap_id);
+    END IF;
+
+    SELECT COUNT(*) INTO v_db FROM szerelo s WHERE s.szerelo_id = p_szerelo_id;
+    IF v_db = 0 THEN
+      pkg_hibanaplo.naploz(c_eljaras || ' - szerelő ellenőrzés',
+                           'A szerelő nem található', v_params);
+      raise_application_error(pkg_exception.c_szerelo_nem_talalhato,
+                              'A szerelő nem található: ' || p_szerelo_id);
+    END IF;
+
+    IF p_becsult_ar IS NULL OR p_becsult_ar <= 0 THEN
+      pkg_hibanaplo.naploz(c_eljaras || ' - ár ellenőrzés',
+                           'Érvénytelen becsült ár', v_params);
+      raise_application_error(pkg_exception.c_ervenytelen_ar,
+                              'Érvénytelen becsült ár: ' || p_becsult_ar);
+    END IF;
+
+    UPDATE munkalap m
+       SET m.szerelo_id = p_szerelo_id,
+           m.becsult_ar = p_becsult_ar
+     WHERE m.munkalap_id = p_munkalap_id;
+
+    INSERT INTO hivas_naplo (eljaras_nev, parameterek, statusz)
+    VALUES (c_eljaras, v_params, 'OK');
+  EXCEPTION
+    WHEN pkg_exception.e_munkalap_nem_talalhato
+      OR pkg_exception.e_szerelo_nem_talalhato
+      OR pkg_exception.e_ervenytelen_ar THEN
+      RAISE;
+    WHEN OTHERS THEN
+      pkg_hibanaplo.naploz(c_eljaras || ' ' || dbms_utility.format_error_backtrace,
+                           SQLERRM, v_params);
+      raise_application_error(pkg_exception.c_altalanos_hiba,
+                              'Általános alkalmazáshiba: ' || SQLERRM);
+  END prc_munkalap_modosit;
+
+END pkg_munkalap_kezelo;
+/
+
+-- Teszt
+BEGIN pkg_munkalap_kezelo.prc_munkalap_modosit(2, 202, 99000); COMMIT; END;  -- OK, verzio = 2, muvelet = 'U'
+/
+BEGIN pkg_munkalap_kezelo.prc_munkalap_modosit(99, 202, 99000); END;         -- ORA-20500
+/
+BEGIN pkg_munkalap_kezelo.prc_munkalap_modosit(2, 999, 99000); END;          -- ORA-20501
+/
+BEGIN pkg_munkalap_kezelo.prc_munkalap_modosit(2, 202, -1); END;             -- ORA-20502
+/
+SELECT * FROM hiba_naplo;    -- 3 sor, ROLLBACK után is
+SELECT * FROM hivas_naplo;   -- 1 OK sor
+```
+
+**4. feladat – 7 pont.** ⭐ **„Csak a ténylegesen megadott feltételekre szűrjön”** trükk: minden paraméterhez **mindig** kerül egy `:név` a szövegbe – ha meg van adva, valódi feltétel, ha NULL, akkor `:név IS NULL` (ez mindig igaz, tehát nem szűr). Így a `USING` mindig ugyanaz a 2 változó, nem kell 4 ágat írni.
+```sql
+-- ===== 4. Kereső függvény, saját típuslista, dinamikus SQL =====
+CREATE OR REPLACE TYPE ty_munkalap_talalat AS OBJECT (
+  munkalap_id NUMBER,
+  rendszam    VARCHAR2(20),
+  statusz     VARCHAR2(50),
+  becsult_ar  NUMBER
+);
+/
+CREATE OR REPLACE TYPE ty_munkalap_talalat_list AS TABLE OF ty_munkalap_talalat;
+/
+
+CREATE OR REPLACE FUNCTION fnc_munkalap_kereso(p_statusz IN VARCHAR2,
+                                               p_min_ar  IN NUMBER)
+  RETURN ty_munkalap_talalat_list IS
+  v_sql   VARCHAR2(4000);
+  v_lista ty_munkalap_talalat_list;
+BEGIN
+  v_sql := 'SELECT ty_munkalap_talalat(m.munkalap_id, j.rendszam, m.statusz, m.becsult_ar)'
+        || '  FROM munkalap m'
+        || '  JOIN jarmu j ON j.jarmu_id = m.jarmu_id'
+        || ' WHERE 1 = 1';
+
+  IF p_statusz IS NOT NULL THEN
+    v_sql := v_sql || ' AND m.statusz = :p_statusz';
+  ELSE
+    v_sql := v_sql || ' AND :p_statusz IS NULL';
+  END IF;
+
+  IF p_min_ar IS NOT NULL THEN
+    v_sql := v_sql || ' AND m.becsult_ar > :p_min_ar';
+  ELSE
+    v_sql := v_sql || ' AND :p_min_ar IS NULL';
+  END IF;
+
+  v_sql := v_sql || ' ORDER BY m.munkalap_id';
+
+  EXECUTE IMMEDIATE v_sql
+    BULK COLLECT INTO v_lista
+    USING p_statusz, p_min_ar;
+
+  RETURN v_lista;
+EXCEPTION
+  WHEN OTHERS THEN
+    pkg_hibanaplo.naploz('fnc_munkalap_kereso ' || dbms_utility.format_error_backtrace,
+                         SQLERRM,
+                         'p_statusz=' || p_statusz || ', p_min_ar=' || p_min_ar);
+    RAISE;
+END fnc_munkalap_kereso;
+/
+
+-- Teszt
+SELECT * FROM TABLE(fnc_munkalap_kereso('FOLYAMATBAN', 200000));  -- 1, 4
+SELECT * FROM TABLE(fnc_munkalap_kereso(NULL, 100000));           -- 1, 3, 4
+SELECT * FROM TABLE(fnc_munkalap_kereso('FOLYAMATBAN', NULL));    -- 1, 3, 4
+SELECT * FROM TABLE(fnc_munkalap_kereso(NULL, NULL));             -- mind az 5
+```
+
+**5. feladat – 3 pont.** Mint a [D6](#d6) 5., csak a hibát a 2. feladat csomagjával naplózza.
+```sql
+-- ===== 5. Job: lejárt FOLYAMATBAN → KESESBEN =====
+CREATE OR REPLACE PROCEDURE prc_kesesben_allitas IS
+BEGIN
+  UPDATE munkalap m
+     SET m.statusz = 'KESESBEN'
+   WHERE m.statusz = 'FOLYAMATBAN'
+     AND m.hatarido < TRUNC(SYSDATE);
+  COMMIT;
+EXCEPTION
+  WHEN OTHERS THEN
+    ROLLBACK;
+    pkg_hibanaplo.naploz('prc_kesesben_allitas ' || dbms_utility.format_error_backtrace,
+                         SQLERRM, NULL);
+    RAISE;
+END prc_kesesben_allitas;
+/
+
+BEGIN
+  dbms_scheduler.create_job(
+    job_name        => 'KESESBEN_ALLITAS_JOB',
+    job_type        => 'STORED_PROCEDURE',
+    job_action      => 'PRC_KESESBEN_ALLITAS',
+    start_date      => SYSTIMESTAMP,
+    repeat_interval => 'FREQ=DAILY;BYHOUR=0;BYMINUTE=5',
+    enabled         => TRUE,
+    auto_drop       => FALSE);
+END;
+/
+
+-- Kézi indítás teszteléshez:
+BEGIN
+  dbms_scheduler.run_job(job_name => 'KESESBEN_ALLITAS_JOB');
+END;
+/
+SELECT munkalap_id, statusz, hatarido FROM munkalap;   -- 1 és 4 → KESESBEN (2026-12 környékén)
+```
+
+---
+
+<a id="d8"></a>
+## D8. ⭐⭐ PótZH (éles, 2026-12-08) – INGATLANIRODA (teljes, lefuttatva tesztelt megoldás)
+
+> **Ez a legjobb minta az összetett pótZH-hoz:** 8 feladat, mindhárom ZH anyaga egyben. Pontok: 1. beugró · 2. táblák 5 · 3. szekvencia 4 · 4. nézet 4 · 5. MERGE 4 · 6. kurzor + asszociatív tömb 8 · **7. csomag 10 · 8. dinamikus kereső 10**.
+> **Taktika:** 1 → 2 → 3 (ezek nélkül nincs adat), aztán **rögtön 8 és 7** (20 pont, és szinte szóról szóra megegyeznek a [D7](#d7) 3–4. feladatával), utána 6, 5, 4.
+> Teszt eredmény (2026-12-14): a sémaszkript kétszer egymás után is hibátlan ✔, azonosítók 10100/200/1-től ✔, nézet 6 sor (Horváth Lilla: 'Nincs ingatlan', 0) ✔, MERGE kétszer futtatva is 5 sor ✔, minden teszt az elvárt eredményt adja ✔.
+
+<a id="d8-hibak"></a>
+### ⚠️ A saját pótZH-d hibái (a saját pótZH mappád `zh/` almappája) – ezeket ne ismételd meg
+
+| Hol | Amit írtál | Helyesen | Miért |
+|---|---|---|---|
+| 2. | `ing_id`, `ugy_id`, `megb_id` | **`id`** | „Mindhárom táblában az **id** az elsődleges kulcs” – a feladat megmondja a nevet |
+| 2. | `telepules VARCHAR2(20)` | `… NOT NULL` | „település (**kötelező**)” – minden „kötelező” szó = `NOT NULL` |
+| 2. | `CHECK (length(ugynok_nev) > 8)` | **`>= 8`** | „**legalább** 8 karakter” = `>=` |
+| 2. | `helyrjz_szm_uk`, `ber_chk`, `megbizas_megb_fk` | `ingatlan_helyrajzi_szam_uk`, `ugynok_alapber_ck`, `megbizas_ugynok_id_fk` | „utaljon az **objektumra, az oszlopra és a típusra**” → `tabla_oszlop_tipus` (max. 30 karakter!) |
+| 2. | `hatarido DATE DEFAULT SYSDATE` | `hatarido DATE NOT NULL` | Nem hiba, de nem kérték – ne írj fölösleges dolgot, időbe kerül |
+| 4. | `LISTAGG(…)` + `GROUP BY` | `SUM() OVER (PARTITION BY …)`, `ROW_NUMBER() OVER (…)` | „**minden sor mellett** jelenjen meg az összeg / sorszám” = **analitikus függvény**, nem csoportosítás ([A7](#a7)) |
+| – | 4.-nél elfogyott az idő | 7–8. előre | A 7. + 8. = **20 pont** a 45-ből, és mindkettő kész minta ([D7](#d7)). A 40% ≈ 18 pont. |
+
+**1. feladat – beugró** (SYS-ként; kétszer egymás után is hiba nélkül fut):
+```sql
+-- ===== 1. Séma (SYS / SYSTEM-ként) =====
+DECLARE
+  CURSOR cur IS
+    SELECT 'ALTER SYSTEM KILL SESSION ''' || sid || ',' || serial# || ''' IMMEDIATE' AS command
+      FROM v$session
+     WHERE username = 'INGATLANIRODA';
+BEGIN
+  FOR c IN cur LOOP
+    EXECUTE IMMEDIATE c.command;
+  END LOOP;
+END;
+/
+DECLARE
+  v_count NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_count FROM dba_users t WHERE t.username = 'INGATLANIRODA';
+  IF v_count = 1 THEN
+    EXECUTE IMMEDIATE 'DROP USER INGATLANIRODA CASCADE';
+  END IF;
+END;
+/
+CREATE USER ingatlaniroda IDENTIFIED BY "ingatlanJelszo"
+  DEFAULT TABLESPACE users QUOTA UNLIMITED ON users;
+
+GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE,
+      CREATE PROCEDURE, CREATE TYPE, CREATE TRIGGER TO ingatlaniroda;
+```
+
+Utána új session: `INGATLANIRODA` / `ingatlanJelszo`.
+
+**2. feladat – 5 pont.** `CHAR(1)` = „fixen 1 karakter, nem varchar2”; `NUMBER(6, 2)` = „összesen 6 számjegy, ebből 2 tizedes”. A megszorítások **utólag**, `ALTER TABLE`-lel (a `NOT NULL` maradhat a `CREATE`-ben).
+```sql
+-- ===== 2. Táblák =====
+CREATE TABLE ingatlan (
+  id             NUMBER,
+  helyrajzi_szam VARCHAR2(20)  NOT NULL,
+  telepules      VARCHAR2(100) NOT NULL,
+  energia_kod    CHAR(1)       NOT NULL,
+  alapterulet    NUMBER(6, 2)  NOT NULL
+);
+
+CREATE TABLE ugynok (
+  id          NUMBER,
+  ugynok_nev  VARCHAR2(100) NOT NULL,
+  telefonszam VARCHAR2(20)  NOT NULL,
+  szakterulet VARCHAR2(50)  NOT NULL,
+  alapber     NUMBER        NOT NULL
+);
+
+CREATE TABLE megbizas (
+  id          NUMBER,
+  ingatlan_id NUMBER        NOT NULL,
+  ugynok_id   NUMBER        NOT NULL,
+  leiras      VARCHAR2(500),
+  statusz     VARCHAR2(30)  NOT NULL,
+  iranyar     NUMBER        NOT NULL,
+  hatarido    DATE          NOT NULL
+);
+
+ALTER TABLE ingatlan ADD CONSTRAINT ingatlan_id_pk             PRIMARY KEY (id);
+ALTER TABLE ingatlan ADD CONSTRAINT ingatlan_helyrajzi_szam_uk UNIQUE (helyrajzi_szam);
+ALTER TABLE ingatlan ADD CONSTRAINT ingatlan_alapterulet_ck    CHECK (alapterulet > 0);
+
+ALTER TABLE ugynok ADD CONSTRAINT ugynok_id_pk          PRIMARY KEY (id);
+ALTER TABLE ugynok ADD CONSTRAINT ugynok_telefonszam_uk UNIQUE (telefonszam);
+ALTER TABLE ugynok ADD CONSTRAINT ugynok_alapber_ck     CHECK (alapber > 0);
+ALTER TABLE ugynok ADD CONSTRAINT ugynok_ugynok_nev_ck  CHECK (LENGTH(ugynok_nev) >= 8);
+
+ALTER TABLE megbizas ADD CONSTRAINT megbizas_id_pk          PRIMARY KEY (id);
+ALTER TABLE megbizas ADD CONSTRAINT megbizas_ingatlan_id_fk FOREIGN KEY (ingatlan_id) REFERENCES ingatlan (id);
+ALTER TABLE megbizas ADD CONSTRAINT megbizas_ugynok_id_fk   FOREIGN KEY (ugynok_id)   REFERENCES ugynok (id);
+ALTER TABLE megbizas ADD CONSTRAINT megbizas_iranyar_ck     CHECK (iranyar > 0);
+```
+
+**3. feladat – 4 pont.** Az `insert.sql` végén **nincs `COMMIT`** – írd be utána te.
+```sql
+-- ===== 3. Szekvenciák + triggerek, majd insert.sql =====
+CREATE SEQUENCE ingatlan_seq START WITH 10100 INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE ugynok_seq   START WITH 200   INCREMENT BY 1 NOCACHE;
+CREATE SEQUENCE megbizas_seq START WITH 1     INCREMENT BY 1 NOCACHE;
+
+CREATE OR REPLACE TRIGGER ingatlan_bi_trg
+  BEFORE INSERT ON ingatlan
+  FOR EACH ROW
+BEGIN
+  IF :NEW.id IS NULL THEN
+    :NEW.id := ingatlan_seq.NEXTVAL;
+  END IF;
+END;
+/
+CREATE OR REPLACE TRIGGER ugynok_bi_trg
+  BEFORE INSERT ON ugynok
+  FOR EACH ROW
+BEGIN
+  IF :NEW.id IS NULL THEN
+    :NEW.id := ugynok_seq.NEXTVAL;
+  END IF;
+END;
+/
+CREATE OR REPLACE TRIGGER megbizas_bi_trg
+  BEFORE INSERT ON megbizas
+  FOR EACH ROW
+BEGIN
+  IF :NEW.id IS NULL THEN
+    :NEW.id := megbizas_seq.NEXTVAL;
+  END IF;
+END;
+/
+-- Most futtasd az insert.sql-t, majd: COMMIT;
+```
+
+**4. feladat – 4 pont.** „Az összes ügynököt, azokat is, akikhez nem tartozik megbízás” = `ugynok` **balról**, `LEFT JOIN` minden más; a hiányzó értékekre `NVL`.
+```sql
+-- ===== 4. Nézet =====
+CREATE OR REPLACE VIEW vw_ugynok_statisztika AS
+SELECT u.ugynok_nev,
+       u.szakterulet,
+       NVL(i.helyrajzi_szam, 'Nincs ingatlan')                      AS helyrajzi_szam,
+       NVL(m.iranyar, 0)                                            AS megbizas_erteke,
+       SUM(NVL(m.iranyar, 0)) OVER (PARTITION BY u.szakterulet)     AS szakterulet_osszeg,
+       ROW_NUMBER() OVER (PARTITION BY u.id ORDER BY m.iranyar DESC) AS sorszam
+  FROM ugynok u
+  LEFT JOIN megbizas m ON m.ugynok_id = u.id
+  LEFT JOIN ingatlan i ON i.id = m.ingatlan_id;
+
+SELECT * FROM vw_ugynok_statisztika;   -- 6 sor; Horváth Lilla: 'Nincs ingatlan', 0, 0, 1
+```
+
+**5. feladat – 4 pont.** Ugyanaz, mint ZH1 [A4](#a4): `MERGE … WHEN NOT MATCHED`.
+```sql
+-- ===== 5. Archív tábla + MERGE eljárás =====
+CREATE TABLE megbizas_archivum (
+  id          NUMBER CONSTRAINT megbizas_archivum_id_pk PRIMARY KEY,
+  ingatlan_id NUMBER,
+  ugynok_id   NUMBER,
+  statusz     VARCHAR2(30),
+  iranyar     NUMBER
+);
+
+CREATE OR REPLACE PROCEDURE prc_megbizas_szinkron IS
+BEGIN
+  MERGE INTO megbizas_archivum a
+  USING megbizas m
+     ON (a.id = m.id)
+   WHEN NOT MATCHED THEN
+     INSERT (id, ingatlan_id, ugynok_id, statusz, iranyar)
+     VALUES (m.id, m.ingatlan_id, m.ugynok_id, m.statusz, m.iranyar);
+  COMMIT;
+EXCEPTION
+  WHEN OTHERS THEN
+    dbms_output.put_line('prc_megbizas_szinkron - Hiba: ' || SQLERRM);
+END prc_megbizas_szinkron;
+/
+
+BEGIN prc_megbizas_szinkron; END;   -- kétszer egymás után is: 5 sor az archívumban
+/
+```
+
+**6. feladat – 8 pont.** Explicit kurzor ([B5](#b5)) → szöveges indexű asszociatív tömb ([B8](#b8)) → bejárás `FIRST`/`NEXT`-tel → `CASE` utasítás ([B10](#b10)) – **nem IF**. A darabszám = `v_tomb.COUNT`, nem kell külön `COUNT(*)`.
+```sql
+-- ===== 6. Ügynök értékelése: explicit kurzor + asszociatív tömb + CASE =====
+CREATE OR REPLACE PROCEDURE prc_ugynok_ertekel(p_ugynok_id  IN  ugynok.id%TYPE,
+                                               p_ingatlanok OUT VARCHAR2,
+                                               p_minosites  OUT VARCHAR2) IS
+  CURSOR c_megbizasok IS
+    SELECT m.id, i.helyrajzi_szam
+      FROM megbizas m
+      JOIN ingatlan i ON i.id = m.ingatlan_id
+     WHERE m.ugynok_id = p_ugynok_id;
+
+  TYPE t_hrsz_tomb IS TABLE OF ingatlan.helyrajzi_szam%TYPE INDEX BY VARCHAR2(40);
+  v_tomb  t_hrsz_tomb;
+  v_kulcs VARCHAR2(40);
+BEGIN
+  FOR r IN c_megbizasok LOOP
+    v_tomb(TO_CHAR(r.id)) := r.helyrajzi_szam;
+  END LOOP;
+
+  v_kulcs := v_tomb.FIRST;
+  WHILE v_kulcs IS NOT NULL LOOP
+    IF p_ingatlanok IS NULL THEN
+      p_ingatlanok := v_tomb(v_kulcs);
+    ELSE
+      p_ingatlanok := p_ingatlanok || ' | ' || v_tomb(v_kulcs);
+    END IF;
+    v_kulcs := v_tomb.NEXT(v_kulcs);
+  END LOOP;
+
+  IF p_ingatlanok IS NULL THEN
+    p_ingatlanok := '-';
+  END IF;
+
+  CASE v_tomb.COUNT
+    WHEN 0 THEN p_minosites := 'Nincs megbízás';
+    WHEN 1 THEN p_minosites := 'Kezdő';
+    ELSE        p_minosites := 'Tapasztalt';
+  END CASE;
+END prc_ugynok_ertekel;
+/
+
+-- Teszt
+DECLARE
+  v_lista VARCHAR2(4000);
+  v_min   VARCHAR2(100);
+BEGIN
+  prc_ugynok_ertekel(200, v_lista, v_min);
+  dbms_output.put_line(v_lista || ' / ' || v_min);   -- 1452/3 | 310/4 / Tapasztalt
+  prc_ugynok_ertekel(203, v_lista, v_min);
+  dbms_output.put_line(v_lista || ' / ' || v_min);   -- - / Nincs megbízás
+END;
+/
+```
+
+**7. feladat – 10 pont.** A [D7](#d7) 3. feladata, de **hibanapló és saját hibakódok nélkül**: itt csak a konzolra kell írni, és „a módosítás ne történjen meg”. Ehhez egy helyi `e_ellenorzes` kivétel + `v_uzenet` változó: minden ellenőrzés csak beállítja az üzenetet és dob, a kiírás **egy helyen** van. A `ROLLBACK` feloldja a zárat és biztosan visszavon mindent.
+```sql
+-- ===== 7. Módosító csomag, konzolra író hibakezeléssel =====
+CREATE TABLE hivas_naplo (
+  hivas_ido   DATE           DEFAULT SYSDATE NOT NULL,
+  eljaras_nev VARCHAR2(100)  NOT NULL,
+  parameterek VARCHAR2(4000) NOT NULL,
+  statusz     VARCHAR2(20)   NOT NULL
+);
+
+CREATE TABLE zarolo_tabla (
+  id NUMBER
+);
+
+CREATE OR REPLACE PACKAGE pkg_megbizas_kezelo IS
+  PROCEDURE prc_megbizas_modosit(p_megbizas_id IN megbizas.id%TYPE,
+                                 p_ugynok_id   IN megbizas.ugynok_id%TYPE,
+                                 p_iranyar     IN megbizas.iranyar%TYPE);
+END pkg_megbizas_kezelo;
+/
+CREATE OR REPLACE PACKAGE BODY pkg_megbizas_kezelo IS
+
+  PROCEDURE prc_megbizas_modosit(p_megbizas_id IN megbizas.id%TYPE,
+                                 p_ugynok_id   IN megbizas.ugynok_id%TYPE,
+                                 p_iranyar     IN megbizas.iranyar%TYPE) IS
+    c_eljaras CONSTANT VARCHAR2(60) := 'pkg_megbizas_kezelo.prc_megbizas_modosit';
+    v_params  VARCHAR2(4000) := 'p_megbizas_id=' || p_megbizas_id ||
+                                ', p_ugynok_id=' || p_ugynok_id ||
+                                ', p_iranyar='   || p_iranyar;
+    v_db      NUMBER;
+    v_uzenet  VARCHAR2(200);
+    e_ellenorzes EXCEPTION;
+  BEGIN
+    LOCK TABLE zarolo_tabla IN EXCLUSIVE MODE;
+
+    SELECT COUNT(*) INTO v_db FROM megbizas m WHERE m.id = p_megbizas_id;
+    IF v_db = 0 THEN
+      v_uzenet := 'A megbízás nem található';
+      RAISE e_ellenorzes;
+    END IF;
+
+    SELECT COUNT(*) INTO v_db FROM ugynok u WHERE u.id = p_ugynok_id;
+    IF v_db = 0 THEN
+      v_uzenet := 'Az ügynök nem található';
+      RAISE e_ellenorzes;
+    END IF;
+
+    IF p_iranyar IS NULL OR p_iranyar <= 0 THEN
+      v_uzenet := 'Az irányárnak pozitívnak kell lennie';
+      RAISE e_ellenorzes;
+    END IF;
+
+    UPDATE megbizas m
+       SET m.ugynok_id = p_ugynok_id,
+           m.iranyar   = p_iranyar
+     WHERE m.id = p_megbizas_id;
+
+    INSERT INTO hivas_naplo (eljaras_nev, parameterek, statusz)
+    VALUES (c_eljaras, v_params, 'OK');
+  EXCEPTION
+    WHEN e_ellenorzes THEN
+      ROLLBACK;
+      dbms_output.put_line(c_eljaras || ' - ' || v_uzenet || ' | ' || v_params);
+    WHEN OTHERS THEN
+      ROLLBACK;
+      dbms_output.put_line(c_eljaras || ' - Váratlan hiba: ' || SQLERRM || ' | ' || v_params);
+  END prc_megbizas_modosit;
+
+END pkg_megbizas_kezelo;
+/
+
+-- Teszt
+BEGIN pkg_megbizas_kezelo.prc_megbizas_modosit(5, 203, 55000000); COMMIT; END;  -- OK
+/
+BEGIN pkg_megbizas_kezelo.prc_megbizas_modosit(99, 203, 55000000); END;  -- „A megbízás nem található | …”
+/
+BEGIN pkg_megbizas_kezelo.prc_megbizas_modosit(5, 203, 0); END;          -- „Az irányárnak pozitívnak …”
+/
+```
+
+**8. feladat – 10 pont.** Szóról szóra a [D7](#d7) 4. feladata, csak a hibát a konzolra írja (nincs hibanapló).
+```sql
+-- ===== 8. Kereső függvény =====
+CREATE OR REPLACE TYPE ty_megbizas_talalat_type AS OBJECT (
+  id             NUMBER,
+  helyrajzi_szam VARCHAR2(20),
+  statusz        VARCHAR2(30),
+  iranyar        NUMBER
+);
+/
+CREATE OR REPLACE TYPE ty_megbizas_talalat_list AS TABLE OF ty_megbizas_talalat_type;
+/
+
+CREATE OR REPLACE FUNCTION fnc_megbizas_kereso(p_statusz     IN VARCHAR2,
+                                               p_min_iranyar IN NUMBER)
+  RETURN ty_megbizas_talalat_list IS
+  v_sql   VARCHAR2(4000);
+  v_lista ty_megbizas_talalat_list;
+BEGIN
+  v_sql := 'SELECT ty_megbizas_talalat_type(m.id, i.helyrajzi_szam, m.statusz, m.iranyar)'
+        || '  FROM megbizas m'
+        || '  JOIN ingatlan i ON i.id = m.ingatlan_id'
+        || ' WHERE 1 = 1';
+
+  IF p_statusz IS NOT NULL THEN
+    v_sql := v_sql || ' AND m.statusz = :p_statusz';
+  ELSE
+    v_sql := v_sql || ' AND :p_statusz IS NULL';
+  END IF;
+
+  IF p_min_iranyar IS NOT NULL THEN
+    v_sql := v_sql || ' AND m.iranyar > :p_min_iranyar';
+  ELSE
+    v_sql := v_sql || ' AND :p_min_iranyar IS NULL';
+  END IF;
+
+  EXECUTE IMMEDIATE v_sql
+    BULK COLLECT INTO v_lista
+    USING p_statusz, p_min_iranyar;
+
+  RETURN v_lista;
+EXCEPTION
+  WHEN OTHERS THEN
+    dbms_output.put_line('fnc_megbizas_kereso - Hiba: ' || SQLERRM ||
+                         ' | p_statusz=' || p_statusz || ', p_min_iranyar=' || p_min_iranyar);
+    RAISE;
+END fnc_megbizas_kereso;
+/
+
+-- Teszt
+SELECT * FROM TABLE(fnc_megbizas_kereso('AKTIV', 80000000));   -- 3
+SELECT * FROM TABLE(fnc_megbizas_kereso(NULL, 50000000));      -- 1, 3, 5
+SELECT * FROM TABLE(fnc_megbizas_kereso('AKTIV', NULL));       -- 1, 3
+SELECT * FROM TABLE(fnc_megbizas_kereso(NULL, NULL));          -- mind az 5
 ```
 
 ---
