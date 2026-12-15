@@ -13,7 +13,7 @@ const REPO = 'https://github.com/reDEIfabbri/adatb2';
 const BLOB = `${REPO}/blob/main/`;
 
 const NOTES = [
-	{ file: 'OsszetettPotZH.md', out: 'puska', nav: 'PótZH puska', icon: 'zap', desc: 'Összetett gyorspuska: ZH1 + ZH2 + ZH3 minták, kidolgozott ZH-k, hibaüzenetek.' },
+	{ file: 'OsszetettPotZH.md', out: 'potzh', nav: 'PótZH segédlet', icon: 'zap', desc: 'Összetett gyorssegédlet: ZH1 + ZH2 + ZH3 minták, kidolgozott ZH-k, hibaüzenetek.' },
 	{ file: 'ZHjegyzet.md', out: 'sql-jegyzet', nav: 'SQL jegyzet', icon: 'database', desc: 'Sémák, táblák, lekérdezések, függvények, ZH1 megoldókulcsok.' },
 	{ file: 'zh2/zh2_felkeszito.md', out: 'plsql', nav: 'PL/SQL tudásbázis', icon: 'terminal', desc: 'Blokkok, kurzorok, csomagok, kollekciók – a ZH2 teljes anyaga.' },
 	{ file: 'zh2/proba_zh_fogalmak.md', out: 'fogalomtar', nav: 'Fogalomtár', icon: 'layers', desc: 'PL/SQL fogalmak röviden, példákkal.' },
@@ -24,7 +24,7 @@ const NOTES = [
 const CODE_REMARKS = Object.fromEntries(
 	['2.sql', '4.sql'].map((f) => [
 		`class_materials/zh_pot/zh/${f}`,
-		'Saját beadott megoldás, hibákkal. A javított változat: <a href="puska.html#d8">D8 – PótZH</a>.'
+		'Saját beadott megoldás, hibákkal. A javított változat: <a href="potzh.html#d8">D8 – PótZH</a>.'
 	])
 );
 const CODE_EXT = new Set(['.sql', '.fnc', '.prc', '.tst', '.tps', '.typ', '.pck', '.pdc']);
@@ -375,10 +375,10 @@ page({
 });
 
 const quick = [
-	['puska.html#gyorskereso', 'Gyorskereső', 'Feladat szövege → melyik mintát használd', 'search'],
-	['puska.html#panik', 'Pánikgomb', 'ORA-hibaüzenet → megoldás', 'alert'],
-	['puska.html#d8', 'PótZH megoldás', 'INGATLANIRODA, mind a 8 feladat', 'check'],
-	['puska.html#taktika', 'Taktika', 'Hogyan ne fogyj ki az időből', 'clock']
+	['potzh.html#gyorskereso', 'Gyorskereső', 'Feladat szövege → melyik mintát használd', 'search'],
+	['potzh.html#panik', 'Pánikgomb', 'ORA-hibaüzenet → megoldás', 'alert'],
+	['potzh.html#d8', 'PótZH megoldás', 'INGATLANIRODA, mind a 8 feladat', 'check'],
+	['potzh.html#taktika', 'Taktika', 'Hogyan ne fogyj ki az időből', 'clock']
 ];
 const kpi = (v, l) => `<div class="kpi frame"><strong>${v}</strong><span>${l}</span></div>`;
 page({

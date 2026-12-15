@@ -1,4 +1,4 @@
-# Adatbázisok 2 – Összetett PótZH Gyorspuska ⚡
+# Adatbázisok 2 – Összetett PótZH Gyorssegédlet ⚡
 
 > **Cél: gyorsaság.** Nem kell érteni mindent elölről – meg kell találni a mintát 10 másodperc alatt, átírni a neveket, lefuttatni, továbblépni.
 > A PótZH **mindhárom ZH anyagát** lefedi (ZH1: SQL alapok · ZH2: PL/SQL programok · ZH3: komplex – szekvencia, saját hibák, zárolás, dinamikus SQL, job). **40% = átmentél.**

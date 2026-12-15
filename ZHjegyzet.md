@@ -239,7 +239,7 @@ GROUP BY k.azonosító, k.megszólitás;
 SELECT * FROM v_tábla_név_másik_tábla_név_osszesito;
 ```
 
-# A Két Legutóbbi Éles ZH Komplett Megoldókulcsa (Puskák gyöngye)
+# A Két Legutóbbi Éles ZH Komplett Megoldókulcsa
 
 Itt van feketén-fehéren a két lefutott éles zárthelyi ([zh1.pdf](class_materials/zh1.pdf) és [zh1_pot.pdf](zh1_pot.pdf)) összes feladatának 100%-osan tesztelt, a beugrótól az utolsó pontig működő megoldása.
 
@@ -1036,7 +1036,7 @@ COMMIT;
 
 > **Figyelem:** Minden DDL utasítás (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) előtt és után az Oracle **AUTOMATIKUSAN COMMIT-ot hajt végre**! Ezért egy `CREATE TABLE` után már nem tudsz `ROLLBACK`-et nyomni a korábbi adataidra!
 
-## Adatszótár Puskák (Data Dictionary Cheat Sheet)
+## Adatszótár segédlet (Data Dictionary)
 
 Amikor a ZH közben nem emlékszel a táblád, oszlopod vagy kényszered pontos nevére, ezeket futtasd le:
 
